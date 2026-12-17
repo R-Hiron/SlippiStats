@@ -4,6 +4,7 @@ const path = require("path");
 const { analyzeReplays, cancelAnalysis } = require("./src/backend/statsProcessor");
 const { listGamesInFolder, getGameSummary } = require("./src/backend/gameIndex");
 const { generateClip, previewClipRange } = require("./src/backend/clipGenerator");
+const { getYearWrap } = require("./src/backend/yearWrap");
 const { autoUpdater, AppUpdater } = require("electron-updater");
 
 const isDev = process.env.NODE_ENV === "development";
@@ -162,6 +163,15 @@ app.whenReady().then(() => {
       return await generateClip(payload);
     } catch (err) {
       console.error("export-clip error:", err);
+      return { error: err.message };
+    }
+  });
+
+  ipcMain.handle("get-year-wrap", async (_event, folderPath, playerTag, options) => {
+    try {
+      return await getYearWrap(folderPath, playerTag || "", options || {});
+    } catch (err) {
+      console.error("get-year-wrap error:", err);
       return { error: err.message };
     }
   });

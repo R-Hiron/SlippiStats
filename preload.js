@@ -15,6 +15,13 @@ contextBridge.exposeInMainWorld("api", {
     ipcRenderer.invoke("get-game-summary", filePath, playerTag),
   previewClip: (payload) => ipcRenderer.invoke("preview-clip", payload),
   exportClip: (payload) => ipcRenderer.invoke("export-clip", payload),
+  getYearWrap: (folderPath, playerTag, options) =>
+    ipcRenderer.invoke("get-year-wrap", folderPath, playerTag, options),
+  onYearWrapProgress: (cb) => {
+    const handler = (_event, data) => cb(data);
+    ipcRenderer.on("year-wrap-progress", handler);
+    return () => ipcRenderer.removeListener("year-wrap-progress", handler);
+  },
   onProgress: (callback) => {
     const handler = (_event, data) => callback(data);
     ipcRenderer.on("progress-update", handler);

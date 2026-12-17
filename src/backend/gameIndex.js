@@ -321,4 +321,11 @@ module.exports = {
   stageSlug,
   characters,
   stages,
+  loadCache,
+  writeCache,
+  loadOrParseGame,
+  hashReplayFile,
+  extractIdentity,
+  matchesPlayerTag,
+  characterName,
 };

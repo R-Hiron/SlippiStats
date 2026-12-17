@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
 import "./app.css";
 import ClipCreator from "./clips/ClipCreator";
+import YearWrap from "./wrap/YearWrap";
 import {
   CLIP_PATH_FIELDS,
   loadClipPaths,
@@ -97,7 +98,7 @@ function App() {
   const [theme, setTheme] = useState(localStorage.getItem("theme") || "dark");
   const [openMatchupRows, setOpenMatchupRows] = useState(() => new Set());
   const [sandonUnlocked, setSandonUnlocked] = useState(localStorage.getItem("sandonUnlocked") === "1");
-  const [appMode, setAppMode] = useState("stats"); // stats | clips
+  const [appMode, setAppMode] = useState("stats"); // stats | clips | wrap
   const [clipPaths, setClipPaths] = useState(() => loadClipPaths());
   const [forceClipSetup, setForceClipSetup] = useState(false);
   const [clipCreatorOpened, setClipCreatorOpened] = useState(false);
@@ -117,6 +118,18 @@ function App() {
     }
     setClipCreatorOpened(true);
     setAppMode("clips");
+  };
+
+  const enterWrapMode = () => {
+    if (!folder) {
+      alert("Select a replay folder first.");
+      return;
+    }
+    if (!tag) {
+      alert("Enter your player tag first.");
+      return;
+    }
+    setAppMode("wrap");
   };
   const selectFolder = async () => {
     const selected = await window.api.selectFolder();
@@ -354,8 +367,8 @@ function App() {
   }
 
   return (
-    <div className={`container ${appMode === "clips" ? "container-clips" : ""}`}>
-    <div style={{ padding: "2rem", fontFamily: "sans-serif", maxWidth: appMode === "clips" ? 960 : 800, margin: "0 auto" }}>
+    <div className={`container ${appMode === "clips" || appMode === "wrap" ? "container-clips" : ""}`}>
+    <div style={{ padding: "2rem", fontFamily: "sans-serif", maxWidth: appMode === "clips" || appMode === "wrap" ? 960 : 800, margin: "0 auto" }}>
       {updateAvailable && (
         <div style={{ background: "#ffcc00", padding: "1rem", marginBottom: "1rem" }}>
           {updateMessage || "A new update is downloading..."}
@@ -375,17 +388,32 @@ function App() {
       )}
 
       <div className="app-chrome-controls">
-        {folder ? (
+        {folder && appMode !== "stats" ? (
           <button
             type="button"
             className="mode-toggle-btn"
-            onClick={() => {
-              if (appMode === "clips") setAppMode("stats");
-              else enterClipMode();
-            }}
+            onClick={() => setAppMode("stats")}
           >
-            {appMode === "clips" ? "Back to Stats" : "Clip Creator"}
+            Back to Stats
           </button>
+        ) : null}
+        {folder && appMode === "stats" ? (
+          <>
+            <button
+              type="button"
+              className="mode-toggle-btn"
+              onClick={enterWrapMode}
+            >
+              Year Wrap
+            </button>
+            <button
+              type="button"
+              className="mode-toggle-btn"
+              onClick={enterClipMode}
+            >
+              Clip Creator
+            </button>
+          </>
         ) : null}
         <div
           className="settings-gear"
@@ -399,7 +427,7 @@ function App() {
         <div
           style={{
             position: "fixed",
-            top: folder ? "100px" : "60px",
+            top: folder && appMode === "stats" ? "140px" : folder ? "100px" : "60px",
             right: "10px",
             width: "360px",
             background: "var(--bg-panel)",
@@ -541,6 +569,15 @@ function App() {
             onSetupComplete={() => setForceClipSetup(false)}
           />
         </div>
+      )}
+
+      {appMode === "wrap" && (
+        <YearWrap
+          folder={folder}
+          playerTag={tag}
+          theme={theme}
+          onBack={() => setAppMode("stats")}
+        />
       )}
 
       {appMode === "stats" && (
